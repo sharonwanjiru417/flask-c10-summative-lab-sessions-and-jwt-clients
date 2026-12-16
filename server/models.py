@@ -23,12 +23,13 @@ class User(db.Model):
         self._password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
 
     def authenticate(self, password):
-        return bcrypt.check_passsword_hash(self._password_hash, password)
+        return bcrypt.check_password_hash(self._password_hash, password)
+        return bcrypt.check_password_hash(self._password_hash, password)
 
     @validates("username")
     def validate_username(self, key, value):
         if not value or not value.strip():
-            raise ValueError("Username is requeired.")
+            raise ValueError("Username is required.")
         return value.strip()
 
     def __repr__(self):
