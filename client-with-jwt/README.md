@@ -1,135 +1,50 @@
-# JWT Frontend Client
+# Productivity Notes API
 
-This React application provides a complete **JWT-based authentication flow** (sign up, log in, session persistence). It is designed to connect to your **Flask backend** and assumes the backend exposes JWT-protected routes.
+A Flask REST API with session-based authentication. Users can create, view, update and delete their own private notes. Passwords are hashed with bcrypt.
 
-You will not need to modify this frontend. However, your backend must implement and support the routes described below for this client to work correctly.
+## Installation
 
----
-
-## Getting Started
-
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-2. **Start the application**
-   ```bash
-   npm start
-   ```
-
-3. **Backend requirements**
-   - Backend must be running locally on `http://localhost:3000` OR use a proxy.
-   - Supports `JWT` via `Bearer <token>` headers.
-   - All responses must return JSON.
-
----
-
-## Auth Flow Overview
-
-This app manages login, signup, and session persistence through `fetch()` calls to the following endpoints:
-
----
-
-### POST `/login`
-
-**Description**: Authenticates an existing user.  
-**Headers**:
-```json
-{
-  "Content-Type": "application/json"
-}
+```bash
+pipenv install
+pipenv shell
+cd server
+flask --app app.py db upgrade
+python seed.py
 ```
 
-**Body**:
-```json
-{
-  "username": "string",
-  "password": "string"
-}
+Seeding deletes existing users and notes.
+
+## Run
+
+From the `server` folder:
+
+```bash
+python app.py
 ```
 
-**Response**:
-```json
-{
-  "token": "<JWT string>",
-  "user": {
-    "id": 1,
-    "username": "string"
-  }
-}
+The API runs at http://localhost:5555.
+
+To use the frontend, open a second terminal in the repo root:
+
+```bash
+cd client-with-sessions
+npm install
+npm start
 ```
 
----
+Demo accounts: `demo1` or `demo2`, password `password123`.
 
-### POST `/signup`
+## Endpoints
 
-**Description**: Registers a new user and logs them in.  
-**Headers**:
-```json
-{
-  "Content-Type": "application/json"
-}
-```
+| Method | Path | Description | Success |
+|---|---|---|---|
+| POST | `/signup` | Create an account and log in (`username`, `password`, `password_confirmation`) | 201 |
+| POST | `/login` | Log in (`username`, `password`) | 200 |
+| DELETE | `/logout` | Log out | 204 |
+| GET | `/check_session` | Get the logged-in user | 200 |
+| GET | `/notes?page=1&per_page=10` | List your notes, newest first (`per_page` max 50) | 200 |
+| POST | `/notes` | Create a note (`title`, `content`) | 201 |
+| PATCH | `/notes/<id>` | Update your note's `title` and/or `content` | 200 |
+| DELETE | `/notes/<id>` | Delete your note | 204 |
 
-**Body**:
-```json
-{
-  "username": "string",
-  "password": "string",
-  "password_confirmation": "string"
-}
-```
-
-**Response**:
-```json
-{
-  "token": "<JWT string>",
-  "user": {
-    "id": 1,
-    "username": "string"
-  }
-}
-```
-
----
-
-### GET `/me`
-
-**Description**: Retrieves the current authenticated user if a valid JWT is present.  
-**Headers**:
-```json
-{
-  "Authorization": "Bearer <token>"
-}
-```
-
-**Response**:
-```json
-{
-  "id": 1,
-  "username": "string"
-}
-```
-
----
-
-## Token Management
-
-- On login/signup, the `token` is saved to `localStorage`.
-- The `/me` endpoint checks this token on page load to persist the session.
-- On logout, `localStorage.removeItem("token")` clears the session.
-
----
-
-## Custom Resource Endpoints
-
-The frontend **does not** include routes or fetches for your custom resource (e.g., `/notes`, `/workouts`, `/entries`). These endpoints will be **integrated by the frontend team** after your backend is complete.
-
-Ensure your resource endpoints:
-- Are fully authenticated
-- Use the JWT identity to associate data with the current user
-- Follow RESTful patterns (`GET`, `POST`, `PATCH`, `DELETE`)
-- Support pagination on `GET /<resource>?page=1&per_page=10`
-
----
+Errors: `401` not logged in or wrong credentials, `404` note not found or owned by another user, `422` invalid input.
